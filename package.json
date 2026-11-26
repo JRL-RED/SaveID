@@ -1,0 +1,30 @@
+{
+  "name": "saveid",
+  "description": "Backup de favoritos e extensões, local ou no Google Drive",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "wxt",
+    "dev:firefox": "wxt -b firefox",
+    "build": "node scripts/build.mjs",
+    "zip": "wxt zip && wxt zip -b firefox",
+    "lint:firefox": "web-ext lint --source-dir Output/firefox-mv3",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "postinstall": "patch-package && wxt prepare"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "daisyui": "^5.8.2",
+    "patch-package": "^8.0.1",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2",
+    "web-ext": "^10.8.0",
+    "wxt": "^0.21.5"
+  },
+  "dependencies": {
+    "open-bot-avatar": "0.5.1"
+  }
+}

@@ -1,0 +1,48 @@
+/* Peças compartilhadas: avatares, balão de fala, anel de progresso, cartões de escolha e efeitos (faíscas, confete, fogos). */
+.bot { display: block; }
+.tap { cursor: pointer; transform-origin: 50% 100%; }
+
+.bubble { position: relative; background: var(--color-base-200); border: var(--border) solid var(--color-base-300); padding: 8px 14px;
+  border-radius: 14px; font-weight: 700; font-size: 15px; text-align: center; text-wrap: balance; }
+.bubble::after { content: ""; position: absolute; left: 50%; bottom: -7px; width: 12px; height: 12px; background: inherit;
+  border-right: inherit; border-bottom: inherit; translate: -50% 0; rotate: 45deg; }
+
+.spark { position: absolute; width: 8px; height: 8px; background: var(--color-secondary); pointer-events: none; z-index: 50; rotate: 45deg; }
+.spark.confetti { width: 12px; height: 7px; }
+.spark.confetti:nth-child(even) { background: var(--color-primary); }
+.spark.firework { width: 6px; height: 6px; border-radius: 50%; rotate: 0deg; background: var(--color-secondary); box-shadow: 0 0 8px var(--color-secondary); }
+.spark.firework.alt { background: var(--color-primary); box-shadow: 0 0 8px var(--color-primary); }
+@media (prefers-reduced-motion: reduce) { .spark { display: none; } }
+
+/* Anel de progresso (orbit() em art.ts): só aparece enquanto o host tem .saving */
+.orbit { position: absolute; inset: 0; width: 100%; height: 100%; rotate: -90deg; pointer-events: none; opacity: 0; scale: .9; transition: opacity .3s, scale .3s; }
+.orbit circle { fill: none; stroke-width: 3.2; }
+.orbit .rail { stroke: var(--color-base-300); }
+.orbit .arc { stroke: var(--color-secondary); stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.saving > .orbit { opacity: 1; scale: 1; }
+.popped > .orbit { opacity: 0; scale: 1.25; }
+
+/* Cartão de escolha (destino, frequência) */
+.choice { all: unset; box-sizing: border-box; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 8px;
+  padding: 24px 16px 20px; background: var(--color-base-200); border: var(--border) solid var(--color-base-300);
+  border-radius: var(--radius-box); transition: border-color .2s, opacity .3s, scale .3s; position: relative; text-align: center; }
+.choice:hover { border-color: color-mix(in oklch, var(--color-primary) 50%, transparent); }
+.choice:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 3px; }
+.choice[aria-pressed="true"] { border-color: var(--color-primary); }
+.choice:disabled { cursor: wait; }
+.choice b { font-size: 17px; }
+.choice small { opacity: .6; font-size: 13px; }
+@media (prefers-reduced-motion: reduce) { .orbit, .choice { transition: none; } }
+
+/* Resumo da restauração (showRestoreResult em ui.ts): onboarding e configurações */
+.restored-title { margin: 0; font-size: 18px; font-weight: 700; }
+.restored-hint { margin: 0; font-size: 13px; color: color-mix(in oklch, var(--color-base-content) 65%, transparent); }
+.restored-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+.restored-stat { background: var(--color-base-200); padding: 14px; display: grid; gap: 2px; border-radius: 12px; text-align: center; }
+.restored-stat b { font-size: 28px; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.restored-stat small { font-size: 13px; color: color-mix(in oklch, var(--color-base-content) 65%, transparent); }
+.restored-stat.good b { color: var(--color-secondary); }
+.restored-stat.warn b { color: var(--color-warning); }
+.restored-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.restored-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 12px; background: var(--color-base-200); }
+.restored-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }

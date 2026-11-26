@@ -1,0 +1,8 @@
+node_modules
+.output
+Output
+.wxt
+web-ext.config.ts
+.env
+.env.local
+*.log

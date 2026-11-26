@@ -1,0 +1,53 @@
+diff --git a/node_modules/open-bot-avatar/dist/dom/mount.d.ts b/node_modules/open-bot-avatar/dist/dom/mount.d.ts
+index a0df3d2..f9bf625 100644
+--- a/node_modules/open-bot-avatar/dist/dom/mount.d.ts
++++ b/node_modules/open-bot-avatar/dist/dom/mount.d.ts
+@@ -3,6 +3,8 @@ import type { AvatarDefinition, AvatarMood, AvatarState } from '../types.ts';
+ import { type AvatarMaterial } from './materials/material.ts';
+ export interface AvatarOptions {
+     definition: AvatarDefinition;
++    /** SaveID (patch): desenha no lugar de cada olho (o olho liso não é pintado), em coordenadas do rosto; só no renderer canvas. */
++    paintEye?: (ctx: CanvasRenderingContext2D, mark: import('../render.ts').EyeMark, box: { x: number; y: number; w: number; h: number }) => void;
+     /** Body color: #rgb or #rrggbb, or any CSS color (e.g. var(--brand)). */
+     color?: string;
+     /** Eye color: #rgb or #rrggbb, or any CSS color. Defaults to a near-black ink. */
+diff --git a/node_modules/open-bot-avatar/dist/dom/mount.js b/node_modules/open-bot-avatar/dist/dom/mount.js
+index 3ef9d7b..9047179 100644
+--- a/node_modules/open-bot-avatar/dist/dom/mount.js
++++ b/node_modules/open-bot-avatar/dist/dom/mount.js
+@@ -188,7 +188,7 @@ export function mountAvatar(host, initial) {
+         const css = isHex(p.color) && isHex(p.eyeColor) ? null : getComputedStyle(host);
+         const fill = css && !isHex(p.color) ? css.color || flat.color : flat.color;
+         const ink = css && !isHex(p.eyeColor) ? css.getPropertyValue('--avatar-ink').trim() || flat.ink : flat.ink;
+-        paintCanvas(surface, flat, size, fill, ink, p.material);
++        paintCanvas(surface, flat, size, fill, ink, p.material, p.paintEye);
+     };
+     const draw = (time, pointer) => {
+         const p = opts;
+diff --git a/node_modules/open-bot-avatar/dist/dom/paint.js b/node_modules/open-bot-avatar/dist/dom/paint.js
+index 7d3e3cc..612bef6 100644
+--- a/node_modules/open-bot-avatar/dist/dom/paint.js
++++ b/node_modules/open-bot-avatar/dist/dom/paint.js
+@@ -116,7 +116,7 @@ const isMark = (shape) => shape.key.startsWith('mark-');
+  * Paint one frame `size` CSS pixels wide. `fill` and `ink` override the frame's colors with any
+  * canvas color. A material falls back to flat where it cannot be drawn.
+  */
+-export function paintCanvas(surface, frame, size, fill = frame.color, ink = frame.ink, material = 'flat') {
++export function paintCanvas(surface, frame, size, fill = frame.color, ink = frame.ink, material = 'flat', paintEyeHook) {
+     const { canvas, ctx } = surface;
+     if (!ctx || size <= 0)
+         return;
+@@ -191,6 +191,13 @@ export function paintCanvas(surface, frame, size, fill = frame.color, ink = fram
+             }
+         }
+         else if (shape.kind === 'eye') {
++            // SaveID: o host desenha no lugar do olho (óculos), no mesmo plano do rosto, com ou sem pelúcia.
++            if (paintEyeHook) {
++                paintEyeHook(ctx, shape.mark, eyeBox(shape.mark));
++                ctx.fillStyle = fill;
++                ctx.strokeStyle = ink;
++                continue;
++            }
+             if (coat)
+                 continue;
+             ctx.fillStyle = ink;
